@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useBookingStore } from '@/store/bookingStore';
 import { useRazorpay } from '@/hooks/useRazorpay';
-import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import {
   CheckCircle2,
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react';
 import { AvailabilityCalendar } from '@/components/booking/AvailabilityCalendar';
 import { PriceBreakdown } from '@/components/booking/PriceBreakdown';
+import { HCaptchaWidget } from '@/components/security/HCaptchaWidget';
 
 const STEPS = [
   { num: 1, title: 'Venue and date', short: 'Venue & date' },
@@ -72,6 +72,8 @@ export function BookingWizard({
   const [needsCustomisation, setNeedsCustomisation] = useState<boolean>(false);
   const [activePackageMode, setActivePackageMode] = useState<'none' | 'veg' | 'nonveg' | 'custom'>('none');
   const [changingHall, setChangingHall] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const { openCheckout } = useRazorpay();
   const router = useRouter();
 
@@ -193,63 +195,46 @@ export function BookingWizard({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // EXACT EXISTING BACKEND & RAZORPAY FLOW PRESERVED
+  // Server-enforced booking creation (verifies session, hCaptcha & authoritative pricing) + existing Razorpay checkout
   const handleConfirmAndPay = async () => {
+    if (!captchaToken) {
+      toast.error('Please complete the CAPTCHA verification before proceeding to payment.');
+      return;
+    }
+
     try {
       setLoading(true);
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
 
-      // 1. Insert Booking
-      const { data: booking, error: bookingError } = await supabase
-        .from('bookings')
-        .insert({
-          user_id: user?.id || null,
+      // 1. Create booking via server API (enforces auth, hCaptcha, blocked dates, authoritative pricing)
+      const bookingRes = await fetch('/api/bookings/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           hall_id: store.hallId,
-          event_date: selectedDateISO || null,
+          event_date: selectedDateISO,
           event_type: store.eventType,
           guest_count: store.guestCount,
-          decoration_package_id: store.decorationPackageId,
-          photography_package_id: store.photographyPackageId,
-          hall_amount: hallAmount,
-          food_amount: foodAmount,
-          decoration_amount: decoAmount,
-          photography_amount: photoAmount,
-          subtotal,
-          gst_amount: gstAmount,
-          total_amount: totalAmount,
-          advance_amount: advanceAmount,
-          balance_amount: totalAmount - advanceAmount,
-          status: 'pending',
-          payment_status: 'unpaid',
+          decoration_package_id: store.decorationPackageId || null,
+          photography_package_id: store.photographyPackageId || null,
+          food_items: store.foodItems,
           customer_name: store.customerName,
           customer_email: store.customerEmail,
           customer_phone: store.customerPhone,
           special_requests: store.specialRequests,
-        })
-        .select()
-        .single();
+          captchaToken,
+        }),
+      });
+      const bookingData = await bookingRes.json();
 
-      if (bookingError) throw bookingError;
-
-      // 2. Insert Food Items
-      if (store.foodItems.length > 0) {
-        const foodInserts = store.foodItems.map((fi: any) => {
-          const dbItem = foodItems.find((f: any) => f.id === fi.id);
-          return {
-            booking_id: booking.id,
-            food_item_id: fi.id,
-            quantity: fi.quantity,
-            unit_price: dbItem?.price_per_plate || 0,
-            line_total: (dbItem?.price_per_plate || 0) * fi.quantity,
-          };
-        });
-        await supabase.from('booking_food_items').insert(foodInserts);
+      if (!bookingRes.ok || !bookingData?.booking) {
+        setCaptchaToken('');
+        setCaptchaResetKey((k) => k + 1);
+        throw new Error(bookingData?.error || 'Could not create booking');
       }
 
-      // 3. Create Order via existing API
+      const booking = bookingData.booking;
+
+      // 2. Create Razorpay order via existing untouched API
       const orderRes = await fetch('/api/razorpay/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -259,7 +244,7 @@ export function BookingWizard({
 
       if (!orderRes.ok) throw new Error(orderData.error || 'Failed to create payment order');
 
-      // 4. Open Razorpay Checkout
+      // 3. Open Razorpay Checkout
       openCheckout({
         key: orderData.key_id,
         amount: orderData.amount,
@@ -1081,10 +1066,25 @@ export function BookingWizard({
                 <p>UPI, Credit/Debit Cards, Net Banking, and Wallets — verified server-side with HMAC signature verification.</p>
               </div>
 
+              <div className="rounded-2xl border border-[#e8e2da] bg-[#faf7f2]/60 p-4">
+                <p className="mb-2.5 text-[13px] font-medium text-[#1f2430]">
+                  Complete security verification to confirm your booking
+                </p>
+                <HCaptchaWidget
+                  onVerify={(tok) => setCaptchaToken(tok)}
+                  onExpire={() => setCaptchaToken('')}
+                  onError={() => {
+                    setCaptchaToken('');
+                    toast.error('CAPTCHA verification error. Please try again.');
+                  }}
+                  resetKey={captchaResetKey}
+                />
+              </div>
+
               <button
                 type="button"
                 onClick={handleConfirmAndPay}
-                disabled={loading}
+                disabled={loading || !captchaToken}
                 className="flex h-13 w-full items-center justify-center rounded-full bg-[#9f2b4e] px-8 text-[15px] font-medium text-white hover:bg-[#861f3e] disabled:opacity-60 transition-colors cursor-pointer"
               >
                 {loading

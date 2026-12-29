@@ -20,11 +20,11 @@ export default async function AdminDashboard() {
     supabase.from('halls').select('*', { count: 'exact', head: true }).eq('is_active', true),
     supabase
       .from('bookings')
-      .select('id, customer_name, event_date, guest_count, total_amount, advance_amount, balance_amount, status, payment_status, created_at, halls(name)')
+      .select('*, halls(name)')
       .order('created_at', { ascending: false }),
   ]);
 
-  const bookings = allBookings || [];
+  const bookings = (allBookings || []).filter((b: any) => !b.deleted_at);
   const confirmedBookings = bookings.filter((b: any) =>
     ['confirmed', 'completed'].includes(b.status)
   );
@@ -89,7 +89,7 @@ export default async function AdminDashboard() {
             <CalendarCheck className="h-4 w-4 text-[#9f2b4e]" />
           </div>
           <p className="mt-3 text-[30px] font-bold tracking-[-0.02em] text-[#1f2430]">
-            {bookingsCount || 0}
+            {bookings.length}
           </p>
           <p className="mt-1 text-[12px] text-[#606875]">
             {confirmedBookings.length} confirmed or completed

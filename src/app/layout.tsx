@@ -20,9 +20,21 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "TheWeddingSpace | Thoughtful Venues & Wedding Services",
+  title: {
+    default: "TheWeddingSpace",
+    template: "%s | TheWeddingSpace",
+  },
   description:
-    "Discover and book premium marriage halls, curated catering, floral decoration, and wedding photography in one calm place.",
+    "Discover and book premium marriage halls, curated catering, floral decoration, and wedding photography on TheWeddingSpace.",
+  applicationName: "TheWeddingSpace",
+  icons: {
+    icon: [
+      { url: "/favicon.ico?v=2", sizes: "any" },
+      { url: "/icons/favicon-32x32.png?v=2", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon-16x16.png?v=2", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png?v=2", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({

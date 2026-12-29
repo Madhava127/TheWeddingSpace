@@ -40,7 +40,7 @@ export async function Footer() {
               TheWeddingSpace
             </Link>
             <p className="max-w-[260px] text-[14px] leading-[22px] text-white/80">
-              Thoughtful venues and services for your beautiful beginning.
+              Your premium destination for wedding venues, catering, decoration, and photography.
             </p>
             {(instagramUrl || facebookUrl) && (
               <div className="flex items-center gap-4 pt-1 text-[13px] text-white/70">
@@ -189,7 +189,7 @@ export async function Footer() {
 
         <div className="mt-12 border-t border-white/15 pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[12px] leading-[18px] text-white/70">
           <p>&copy; {new Date().getFullYear()} TheWeddingSpace. All rights reserved.</p>
-          <p>Thoughtful venues, catering, decoration &amp; photography.</p>
+          <p>TheWeddingSpace — Venues, catering, decoration &amp; photography.</p>
         </div>
       </div>
     </footer>

@@ -97,9 +97,8 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`sticky top-0 z-50 w-full bg-[#ffffff]/95 backdrop-blur-md border-b border-[#e8e2da] transition-shadow duration-200 ${
-          scrolled ? 'shadow-[0_4px_20px_rgba(31,36,48,0.05)]' : ''
-        }`}
+        className={`sticky top-0 z-50 w-full bg-[#ffffff]/95 backdrop-blur-md border-b border-[#e8e2da] transition-shadow duration-200 ${scrolled ? 'shadow-[0_4px_20px_rgba(31,36,48,0.05)]' : ''
+          }`}
       >
         <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 lg:px-[64px]">
           <Link
@@ -114,11 +113,10 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-[14px] leading-[22px] transition-colors whitespace-nowrap relative py-1 ${
-                  isActive(link.href)
+                className={`text-[14px] leading-[22px] transition-colors whitespace-nowrap relative py-1 ${isActive(link.href)
                     ? 'font-medium text-[#9f2b4e]'
                     : 'font-normal text-[#1f2430] hover:text-[#9f2b4e]'
-                }`}
+                  }`}
               >
                 {link.name}
                 {isActive(link.href) && (
@@ -214,11 +212,10 @@ export function Navbar() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`flex min-h-[48px] items-center justify-between rounded-xl px-4 text-[16px] transition-colors ${
-                      isActive(link.href)
+                    className={`flex min-h-[48px] items-center justify-between rounded-xl px-4 text-[16px] transition-colors ${isActive(link.href)
                         ? 'bg-[#f6e6e1] font-medium text-[#9f2b4e]'
                         : 'text-[#1f2430] hover:bg-white'
-                    }`}
+                      }`}
                   >
                     <span>{link.name}</span>
                     {isActive(link.href) && (
@@ -278,7 +275,7 @@ export function Navbar() {
             </div>
 
             <div className="border-t border-[#e8e2da] bg-white px-5 py-4 text-[12px] text-[#606875]">
-              Thoughtful venues and services for your beautiful beginning.
+              TheWeddingSpace
             </div>
           </div>
         </div>

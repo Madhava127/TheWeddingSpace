@@ -31,7 +31,7 @@ export default async function DashboardPage() {
       <CustomerAccount
         userEmail={user.email || ''}
         initialProfile={profile || { id: user.id, full_name: '', phone: '' }}
-        bookings={bookings || []}
+        bookings={(bookings || []).filter((b: any) => !b.deleted_at)}
         allHalls={halls || []}
       />
     </div>
