@@ -1,73 +1,129 @@
 'use client';
 
-import { ArrowRight } from 'lucide-react';
-
 export function PriceBreakdown({
   hall,
-  foodItems = [],
+  foodAmount,
+  foodCount = 0,
   decoration,
   photography,
-  gstPercent = 0,
-  advancePercent = 0,
+  eventDate,
+  guestCount,
+  gstPercent = 18,
+  advancePercent = 20,
 }: {
   hall: any;
-  foodItems?: any[];
+  foodAmount?: number;
+  foodCount?: number;
   decoration?: any | null;
   photography?: any | null;
+  eventDate?: string | null;
+  guestCount?: number;
   gstPercent?: number;
   advancePercent?: number;
 }) {
   const hallAmount = Number(hall?.base_price ?? 0);
-  const foodAmount = foodItems.reduce((sum, item) => sum + Number(item.quantity ?? 0) * Number(item.price_per_plate ?? 0), 0);
+  const resolvedFood = Number(foodAmount ?? 0);
   const decorationAmount = Number(decoration?.price ?? 0);
   const photographyAmount = Number(photography?.price ?? 0);
-  const subtotal = hallAmount + foodAmount + decorationAmount + photographyAmount;
-  const gst = subtotal * (Number(gstPercent) / 100);
+  const subtotal = hallAmount + resolvedFood + decorationAmount + photographyAmount;
+  const gst = (subtotal * Number(gstPercent)) / 100;
   const total = subtotal + gst;
-  const advance = total * (Number(advancePercent) / 100);
+  const advance = (total * Number(advancePercent)) / 100;
   const balance = total - advance;
 
-  const rows = [
-    { label: 'Hall booking', value: hallAmount },
-    { label: 'Food', value: foodAmount },
-    { label: 'Decoration', value: decorationAmount },
-    { label: 'Photography', value: photographyAmount },
-    { label: 'Subtotal', value: subtotal },
-    { label: `GST (${gstPercent}%)`, value: gst },
-    { label: 'Total', value: total },
-    { label: `Advance payable (${advancePercent}%)`, value: advance, highlight: true },
-    { label: 'Balance due later', value: balance },
-  ];
-
   return (
-    <aside className="rounded-2xl border border-rose-100 bg-white p-5 shadow-sm md:sticky md:top-24">
-      <h3 className="mb-5 text-xl font-bold text-gray-900">Price Summary</h3>
+    <aside className="rounded-2xl border border-[#e8e2da] bg-white p-6 lg:sticky lg:top-[96px]">
+      <h3 className="font-serif text-[26px] font-medium text-[#1f2430]">Your celebration</h3>
 
-      <div className="space-y-3">
-        {rows.map((row) => (
-          <div
-            key={row.label}
-            className={`flex items-center justify-between border-b border-gray-100 pb-2 last:border-none ${row.highlight ? 'text-amber-700' : 'text-gray-700'}`}
-          >
-            <span className="text-sm">{row.label}</span>
-            <span className={`font-semibold ${row.highlight ? 'text-amber-700' : 'text-gray-900'}`}>
-              ₹{Number(row.value).toLocaleString('en-IN')}
-            </span>
-          </div>
-        ))}
+      <div className="mt-1.5 text-[12px] text-[#606875]">
+        {eventDate
+          ? new Date(`${eventDate}T00:00:00`).toLocaleDateString('en-IN', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })
+          : 'Select a date'}
+        {guestCount ? ` · ${guestCount} guests` : ''}
       </div>
 
-      <div className="mt-5 rounded-xl bg-amber-50 p-4 text-amber-800">
-        <div className="flex items-center justify-between text-sm font-medium">
-          <span>Advance Payable Now</span>
-          <span className="text-lg font-bold">₹{advance.toLocaleString('en-IN')}</span>
+      {hall ? (
+        <div className="mt-4 border-b border-[#e8e2da] pb-4">
+          <p className="font-serif text-[20px] font-medium text-[#1f2430] leading-tight">
+            {hall.name}
+          </p>
+          {hall.city && <p className="mt-0.5 text-[12px] text-[#606875]">{hall.city}</p>}
+        </div>
+      ) : (
+        <div className="mt-4 border-b border-[#e8e2da] pb-4 text-[13px] text-[#606875]">
+          No venue selected yet.
+        </div>
+      )}
+
+      <div className="mt-4 space-y-2.5 text-[13px]">
+        <div className="flex items-center justify-between">
+          <span className="text-[#606875]">Venue rental</span>
+          <span className="font-medium text-[#1f2430]">₹{hallAmount.toLocaleString('en-IN')}</span>
+        </div>
+
+        {resolvedFood > 0 && (
+          <div className="flex items-center justify-between">
+            <span className="text-[#606875]">
+              Catering {foodCount > 0 ? `(${foodCount} ${foodCount === 1 ? 'dish' : 'dishes'})` : ''}
+            </span>
+            <span className="font-medium text-[#1f2430]">
+              ₹{resolvedFood.toLocaleString('en-IN')}
+            </span>
+          </div>
+        )}
+
+        {decoration && (
+          <div className="flex items-center justify-between">
+            <span className="text-[#606875] truncate pr-2">{decoration.name}</span>
+            <span className="font-medium text-[#1f2430] shrink-0">
+              ₹{decorationAmount.toLocaleString('en-IN')}
+            </span>
+          </div>
+        )}
+
+        {photography && (
+          <div className="flex items-center justify-between">
+            <span className="text-[#606875] truncate pr-2">{photography.name}</span>
+            <span className="font-medium text-[#1f2430] shrink-0">
+              ₹{photographyAmount.toLocaleString('en-IN')}
+            </span>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between border-t border-[#e8e2da] pt-2.5">
+          <span className="text-[#606875]">Subtotal</span>
+          <span className="font-medium text-[#1f2430]">₹{subtotal.toLocaleString('en-IN')}</span>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <span className="text-[#606875]">GST ({gstPercent}%)</span>
+          <span className="font-medium text-[#1f2430]">₹{gst.toLocaleString('en-IN')}</span>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[#e8e2da] pt-3 text-[15px] font-semibold">
+          <span className="text-[#1f2430]">Total</span>
+          <span className="text-[#9f2b4e]">₹{total.toLocaleString('en-IN')}</span>
+        </div>
+
+        <div className="rounded-xl bg-[#f6e6e1]/70 border border-[#e8cdc4] p-3.5 mt-2">
+          <div className="flex items-center justify-between text-[13px] font-semibold">
+            <span className="text-[#1f2430]">Advance ({advancePercent}%)</span>
+            <span className="text-[#9f2b4e]">₹{advance.toLocaleString('en-IN')}</span>
+          </div>
+          <div className="mt-1 flex items-center justify-between text-[12px] text-[#606875]">
+            <span>Balance after advance</span>
+            <span className="font-medium text-[#1f2430]">₹{balance.toLocaleString('en-IN')}</span>
+          </div>
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between text-sm text-gray-600">
-        <span>Balance Due Later</span>
-        <span className="font-semibold text-gray-900">₹{balance.toLocaleString('en-IN')}</span>
-      </div>
+      <p className="mt-4 text-[11px] leading-[16px] text-[#606875]">
+        Final payable amount is calculated server-side when creating your Razorpay order.
+      </p>
     </aside>
   );
 }

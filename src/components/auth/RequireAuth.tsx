@@ -1,4 +1,5 @@
 'use client';
+
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
@@ -7,6 +8,7 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
   const router = useRouter();
   const pathname = usePathname();
   const [ready, setReady] = useState(false);
+
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
@@ -21,14 +23,14 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
         setReady(true);
       }
     });
-  }, [pathname, router]);
+  }, [pathname, router, supabase]);
 
   if (!ready) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-rose-50/40">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-rose-600 mx-auto mb-4" />
-          <p className="text-rose-800/70">Checking your login…</p>
+      <div className="min-h-[70vh] flex items-center justify-center bg-[#faf7f2] px-5">
+        <div className="rounded-2xl border border-[#e8e2da] bg-white px-10 py-8 text-center">
+          <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-2 border-[#f6e6e1] border-t-[#9f2b4e]" />
+          <p className="text-[14px] text-[#606875]">Checking your account session…</p>
         </div>
       </div>
     );

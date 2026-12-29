@@ -1,27 +1,47 @@
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
+import { PrintReceiptButton } from '@/components/booking/PrintReceiptButton';
 
-export default async function BookingSuccessPage(props: { searchParams: Promise<{ booking?: string }> }) {
+export const metadata = {
+  title: 'Booking Confirmed — TheWeddingSpace',
+};
+
+export default async function BookingSuccessPage(props: {
+  searchParams: Promise<{ booking?: string }>;
+}) {
   const searchParams = await props.searchParams;
   return (
-    <div className="min-h-[70vh] flex items-center justify-center py-12 px-4">
-      <div className="bg-white p-8 md:p-12 rounded-3xl shadow-xl max-w-lg w-full text-center border border-green-100">
-        <div className="w-24 h-24 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
-          <CheckCircle size={48} />
+    <div className="min-h-[75vh] bg-[#faf7f2] flex items-center justify-center py-16 px-5">
+      <div className="w-full max-w-[540px] rounded-3xl border border-[#e8e2da] bg-white p-8 sm:p-12 text-center">
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#edf5ef] text-[#3f7d5b]">
+          <CheckCircle2 className="h-10 w-10" />
         </div>
-        <h1 className="text-3xl font-serif font-bold text-gray-900 mb-4">Booking Confirmed!</h1>
-        <p className="text-gray-600 mb-8">
-          Your advance payment has been successfully processed. We have sent the booking details to your email.
+        <p className="tws-eyebrow text-[#3f7d5b] mb-2">Confirmed</p>
+        <h1 className="font-serif text-[38px] sm:text-[44px] font-medium leading-[1.12] text-[#1f2430]">
+          Your celebration is reserved.
+        </h1>
+        <p className="mt-4 text-[15px] leading-[24px] text-[#606875]">
+          Your advance payment has been verified successfully. You can review your booking details
+          and receipt anytime from your account.
         </p>
-        <div className="bg-gray-50 p-4 rounded-xl text-sm text-gray-500 mb-8">
-          Booking ID: <span className="font-mono text-gray-900 font-bold">{searchParams.booking}</span>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link href="/dashboard">
-            <Button className="w-full bg-gray-900 text-white rounded-full">View Dashboard</Button>
+
+        {searchParams.booking && (
+          <div className="mt-7 rounded-2xl border border-[#e8e2da] bg-[#faf7f2] p-4 text-[13px] text-[#606875]">
+            Booking reference:{' '}
+            <span className="font-mono font-semibold text-[#1f2430] break-all">
+              {searchParams.booking}
+            </span>
+          </div>
+        )}
+
+        <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center no-print">
+          <Link
+            href="/dashboard"
+            className="inline-flex h-11 items-center justify-center rounded-full bg-[#9f2b4e] px-7 text-[14px] font-medium text-white hover:bg-[#861f3e] transition-colors"
+          >
+            View my bookings
           </Link>
-          <Button variant="outline" className="w-full rounded-full" onClick={() => window.print()}>Print Receipt</Button>
+          <PrintReceiptButton />
         </div>
       </div>
     </div>

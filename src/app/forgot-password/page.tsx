@@ -1,35 +1,90 @@
 'use client';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
+
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
+
+  const supabase = createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+  );
+
   async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault(); setLoading(true); setError(''); setMessage('');
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: (process.env.NEXT_PUBLIC_SITE_URL || '') + '/login' });
-    if (error) setError(error.message); else { setMessage('Check your email for a reset link.'); setEmail(''); }
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    setMessage('');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: (process.env.NEXT_PUBLIC_SITE_URL || '') + '/login',
+    });
+    if (error) setError(error.message);
+    else {
+      setMessage('Check your email inbox for a password reset link.');
+      setEmail('');
+    }
     setLoading(false);
   }
+
   return (
-    <main className="min-h-screen bg-rose-50/40 flex items-center justify-center px-6 py-12">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-rose-100 p-8">
-        <h1 className="font-serif text-3xl text-rose-900 mb-2">Reset Password</h1>
-        <p className="text-rose-800/70 text-sm mb-6">Enter your email and we&apos;ll send you a reset link.</p>
+    <div className="min-h-[75vh] bg-[#faf7f2] flex items-center justify-center px-5 py-16">
+      <div className="w-full max-w-[460px] rounded-3xl border border-[#e8e2da] bg-white p-8 sm:p-10">
+        <p className="tws-eyebrow text-[#9f2b4e] mb-2">Password Recovery</p>
+        <h1 className="font-serif text-[34px] font-medium text-[#1f2430]">
+          Reset your password
+        </h1>
+        <p className="mt-2 text-[14px] leading-[22px] text-[#606875] mb-6">
+          Enter the email associated with your account and we’ll send you a reset link.
+        </p>
+
         <form onSubmit={handleSubmit} className="space-y-4">
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
-            className="w-full px-4 py-2 rounded-lg border border-rose-200 focus:border-rose-500 outline-none" />
-          {error && <div className="bg-red-50 text-red-700 text-sm p-3 rounded-lg">{error}</div>}
-          {message && <div className="bg-green-50 text-green-700 text-sm p-3 rounded-lg">{message}</div>}
-          <button type="submit" disabled={loading} className="w-full bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-medium py-2.5 rounded-lg">
-            {loading ? 'Sending...' : 'Send Reset Link'}
+          <div>
+            <label htmlFor="reset-email" className="mb-1.5 block text-[13px] font-medium text-[#1f2430]">
+              Email address
+            </label>
+            <input
+              id="reset-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="tws-input h-12 w-full px-4 text-[14px]"
+            />
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-[#f6d0c9] bg-[#fff0ed] p-3 text-[13px] text-[#b42318]">
+              {error}
+            </div>
+          )}
+          {message && (
+            <div className="rounded-xl border border-[#d3e7d8] bg-[#edf5ef] p-3 text-[13px] text-[#3f7d5b]">
+              {message}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex h-12 w-full items-center justify-center rounded-full bg-[#9f2b4e] text-[14px] font-medium text-white hover:bg-[#861f3e] disabled:opacity-60 transition-colors cursor-pointer"
+          >
+            {loading ? 'Sending...' : 'Send reset link'}
           </button>
         </form>
-        <p className="text-center text-sm text-rose-800/70 mt-6">Remember? <Link href="/login" className="text-rose-600 hover:underline font-medium">Back to login</Link></p>
+
+        <p className="mt-6 text-center text-[14px] text-[#606875]">
+          Remembered your password?{' '}
+          <Link href="/login" className="font-medium text-[#9f2b4e] hover:underline">
+            Back to login
+          </Link>
+        </p>
       </div>
-    </main>
+    </div>
   );
 }
