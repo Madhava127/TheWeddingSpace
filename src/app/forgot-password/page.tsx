@@ -14,6 +14,7 @@ export default function ForgotPasswordPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading) return;
     if (!captchaToken) {
       setError('Please complete the CAPTCHA verification before continuing.');
       return;

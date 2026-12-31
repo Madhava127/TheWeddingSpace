@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
-import { verifyHCaptchaToken, extractClientIp } from '@/lib/hcaptcha';
 
 const schema = z.object({
   full_name: z.string().min(2, 'Please enter your full name.'),
@@ -21,19 +20,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const captcha = await verifyHCaptchaToken(
-      parsed.data.captchaToken,
-      extractClientIp(request)
-    );
-    if (!captcha.ok) {
-      return NextResponse.json({ error: captcha.error }, { status: captcha.status });
-    }
-
     const supabase = await createClient();
     const { data, error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
+        captchaToken: parsed.data.captchaToken,
         data: {
           full_name: parsed.data.full_name.trim(),
         },

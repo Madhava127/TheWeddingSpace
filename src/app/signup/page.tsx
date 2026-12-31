@@ -20,6 +20,7 @@ export default function SignupPage() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     if (!captchaToken) {
       toast.error('Please complete the CAPTCHA verification before creating your account.');
       return;
@@ -41,8 +42,6 @@ export default function SignupPage() {
 
       if (!res.ok) {
         toast.error(data.error || 'Unable to create account.');
-        setCaptchaToken('');
-        setCaptchaResetKey((k) => k + 1);
       } else if (data.needsEmailConfirmation) {
         setConfirmationSent(true);
         toast.success('Account created! Please check your email to verify your address.');
@@ -53,9 +52,9 @@ export default function SignupPage() {
       }
     } catch {
       toast.error('Network error while creating your account. Please try again.');
+    } finally {
       setCaptchaToken('');
       setCaptchaResetKey((k) => k + 1);
-    } finally {
       setLoading(false);
     }
   };

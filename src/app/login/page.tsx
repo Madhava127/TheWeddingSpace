@@ -29,6 +29,7 @@ function LoginForm() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     if (!captchaToken) {
       toast.error('Please complete the CAPTCHA verification before signing in.');
       return;
@@ -46,8 +47,6 @@ function LoginForm() {
 
       if (!res.ok) {
         toast.error(data.error || 'Unable to sign in.');
-        setCaptchaToken('');
-        setCaptchaResetKey((k) => k + 1);
       } else {
         toast.success('Welcome back!');
         const safeRedirect =
@@ -59,9 +58,9 @@ function LoginForm() {
       }
     } catch {
       toast.error('Network error while signing in. Please try again.');
+    } finally {
       setCaptchaToken('');
       setCaptchaResetKey((k) => k + 1);
-    } finally {
       setLoading(false);
     }
   };
